@@ -16,6 +16,9 @@ import { SPECIES, SPECIES_ORDER } from './species.js';
 import { createSpecimenViewer } from './specimen.js';
 import { createNav } from './nav.js';
 import { entryPresets, planEntry, createEntryScene, diveFlag } from './entry.js';
+import { TOUCH, stick, initTouch, goLandscape } from './touch.js';
+// texto de ayuda según el dispositivo: tecla en computador, botón en el teléfono
+const kb = (key, touch) => (TOUCH ? touch : key);
 
 const $ = (id) => document.getElementById(id);
 
@@ -126,7 +129,9 @@ const world = createWorld(scene, models);
 const mirror = createMirror(renderer, scene, camera);
 mirror.hide(world.surface);
 mirror.setSize(innerWidth, innerHeight, renderer.getPixelRatio());
-let hiQ = localStorage.getItem('buceo-calidad') !== 'baja';
+// en teléfonos parte en calidad baja (más fluido); se puede subir con el botón de gráficos
+const savedQ = localStorage.getItem('buceo-calidad');
+let hiQ = savedQ ? savedQ !== 'baja' : !TOUCH;
 function setQuality(v) {
   hiQ = v; localStorage.setItem('buceo-calidad', v ? 'alta' : 'baja');
   lightPass.enabled = v; bloom.enabled = v; world.setLowRays(!v);
@@ -213,16 +218,22 @@ addEventListener('keydown', (e) => {
   if (nav.isOpen()) { if ((e.code === 'KeyM' || e.code === 'Escape') && !e.repeat) toggleMap(); return; }
   keys.add(e.code);
   if (e.repeat) return;
-  if (e.code === 'KeyR') clearMask();
-  if (e.code === 'KeyC') setMode(mode === 'fp' ? 'tp' : 'fp');
-  if (e.code === 'KeyE') interact();
-  if (e.code === 'KeyL') setTorch(!torchOn);
-  if (e.code === 'KeyB' || e.code === 'Tab') toggleLog();
-  if (e.code === 'KeyM') toggleMap();
-  if (e.code === 'KeyG') { setQuality(!hiQ); toast(hiQ ? 'Gráficos en calidad alta: sombras de contacto, rayos de sol, resplandor y reflejos' : 'Gráficos en calidad baja (más fluido en equipos modestos)'); }
-  if (e.code === 'KeyN') { muted = !muted; audio.master && audio.master.gain.setTargetAtTime(muted ? 0 : 0.9, audio.ctx.currentTime, 0.1); toast(muted ? 'Sonido desactivado' : 'Sonido activado'); }
-  if (e.code === 'KeyH') $('keys').classList.toggle('fade');
+  action(e.code);
 });
+// acciones compartidas por el teclado y los botones táctiles
+function action(code) {
+  if (!started) return;
+  if (nav.isOpen()) { if (code === 'KeyM') toggleMap(); return; }
+  if (code === 'KeyR') clearMask();
+  if (code === 'KeyC') setMode(mode === 'fp' ? 'tp' : 'fp');
+  if (code === 'KeyE') interact();
+  if (code === 'KeyL') setTorch(!torchOn);
+  if (code === 'KeyB' || code === 'Tab') toggleLog();
+  if (code === 'KeyM') toggleMap();
+  if (code === 'KeyG') { setQuality(!hiQ); toast(hiQ ? 'Gráficos en calidad alta: sombras de contacto, rayos de sol, resplandor y reflejos' : 'Gráficos en calidad baja (más fluido en equipos modestos)'); $('t-gfx')?.classList.toggle('off', !hiQ); }
+  if (code === 'KeyN') { muted = !muted; audio.master && audio.master.gain.setTargetAtTime(muted ? 0 : 0.9, audio.ctx.currentTime, 0.1); toast(muted ? 'Sonido desactivado' : 'Sonido activado'); $('t-snd')?.classList.toggle('off', muted); }
+  if (code === 'KeyH') $('keys').classList.toggle('fade');
+}
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 const look = (dx, dy) => {
@@ -240,7 +251,7 @@ renderer.domElement.addEventListener('mousedown', () => {
 });
 addEventListener('mouseup', () => (dragging = false));
 addEventListener('wheel', (e) => { if (mode === 'tp' && !nav.isOpen()) tpDist = clamp(tpDist + Math.sign(e.deltaY) * 0.5, 2.2, 10); }, { passive: true });
-function requestLock() { try { const p = renderer.domElement.requestPointerLock(); p?.catch?.(() => {}); } catch { /* sin pointer lock: se usa arrastre */ } }
+function requestLock() { if (TOUCH) return; try { const p = renderer.domElement.requestPointerLock(); p?.catch?.(() => {}); } catch { /* sin pointer lock: se usa arrastre */ } }
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === renderer.domElement;
   if (locked) { lockedOnce = true; setPaused(false); }
@@ -253,6 +264,7 @@ function setPaused(p) {
 }
 
 $('go').addEventListener('click', () => {
+  if (TOUCH) { goLandscape(); document.body.classList.add('playing'); }
   audio.init();
   $('start').classList.add('hidden');
   $('hud').classList.remove('hidden'); $('hud').classList.add('picking');
@@ -311,10 +323,10 @@ function finishEntry(r) {
     mode = 'fp'; fpBlend = 1; $('mask').classList.remove('off'); $('crosshair').classList.remove('hidden'); $('c-mode').textContent = 'FP';
     audio.setBreathLevel(1);
     $('hud').classList.remove('hidden'); $('entry-cap').classList.add('hidden');
-    phase = 'dive'; started = true;
+    phase = 'dive'; started = true; document.body.classList.add('diving');
     $('fade').classList.remove('on');
     toast(`Inmersión iniciada · ${entryPlan.kind === 'pier' ? entryPlan.place : 'Canal Puyuhuapi'}`);
-    setTimeout(() => toast('Busca organismos y presiona E para observarlos'), 2500);
+    setTimeout(() => toast(kb('Busca organismos y presiona E para observarlos', 'Joystick a la izquierda para nadar, desliza a la derecha para mirar y toca 👁 para observar')), 2500);
     setTimeout(() => $('keys').classList.add('fade'), 16000);
   }, 450);
   phase = 'fading';
@@ -341,7 +353,7 @@ function setMode(m) {
   $('crosshair').classList.toggle('hidden', m !== 'fp');
   $('c-mode').textContent = m === 'fp' ? 'FP' : '3P';
   audio.setBreathLevel(m === 'fp' ? 1 : 0.45);
-  toast(m === 'fp' ? 'Vista: gafas de buceo' : 'Vista: buzo completo (rueda = zoom)');
+  toast(m === 'fp' ? 'Vista: gafas de buceo' : kb('Vista: buzo completo (rueda = zoom)', 'Vista: buzo completo'));
 }
 function setTorch(on) {
   torchOn = on; diver.setTorch(on); U.uTorchOn.value = on ? 1 : 0; torchLight.intensity = on ? 9 : 0;
@@ -375,7 +387,7 @@ function openCard(key) {
   logged.set(key, (logged.get(key) || 0) + 1);
   localStorage.setItem('buceo-aysen-log', JSON.stringify([...logged]));
   $('card-log').textContent = first ? '✓ Nuevo registro en bitácora' : `Avistamiento n.º ${logged.get(key)}`;
-  $('card').classList.remove('hidden'); $('hud').classList.add('card-open');
+  $('card').classList.remove('hidden'); $('hud').classList.add('card-open'); document.body.classList.add('card-open');
   card = { key, chars: 0, text: s.speech, opened: performance.now() };
   if (first) {
     audio.chime();
@@ -384,7 +396,7 @@ function openCard(key) {
   }
   specimen.show(key);
 }
-function closeCard() { card = null; $('card').classList.add('hidden'); $('hud').classList.remove('card-open'); specimen.hide(); }
+function closeCard() { card = null; $('card').classList.add('hidden'); $('hud').classList.remove('card-open'); document.body.classList.remove('card-open'); specimen.hide(); }
 
 
 let bubbleTarget = null, bubbleUntil = 0;
@@ -537,7 +549,7 @@ function updateHUD(dt) {
   else if (dive.max > 10 && depth > 3 && depth < 6.5 && !dive.stopDone) { const r = Math.max(0, 180 - dive.stop); alert = `PARADA 5 m · ${Math.floor(r / 60)}:${String(Math.floor(r % 60)).padStart(2, '0')}`; }
   else if (depth < 3.2) alert = 'HALOCLINA · agua dulce superficial';
   $('c-alert').textContent = alert; $('c-alert').classList.toggle('red', red);
-  if (depth > 15 && !torchOn && !dive.hints.torch) { dive.hints.torch = true; toast('Está oscureciendo: enciende la linterna con L'); }
+  if (depth > 15 && !torchOn && !dive.hints.torch) { dive.hints.torch = true; toast(kb('Está oscureciendo: enciende la linterna con L', 'Está oscureciendo: enciende la linterna 🔦')); }
   if (depth > 16 && !dive.hints.coral) { dive.hints.coral = true; toast('Veril del fiordo: busca corales de agua fría bajo las cornisas'); }
 }
 
@@ -584,10 +596,16 @@ function step(dt, t) {
   if (keys.has('KeyA') || keys.has('ArrowLeft')) dir.sub(right);
   if (keys.has('Space')) dir.y += 1;
   if (keys.has('KeyQ')) dir.y -= 1;
-  const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  // joystick táctil: analógico, y al fondo del recorrido es patada fuerte
+  let analog = 1;
+  if (stick.active && stick.mag > 0.12) {
+    dir.addScaledVector(f, -stick.y).addScaledVector(right, stick.x);
+    analog = Math.min(1, stick.mag * 1.15);
+  }
+  const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || stick.mag > 0.92;
   const maxSpd = sprint ? 2.5 : 1.3;
-  if (dir.lengthSq() > 0) {
-    dir.normalize().multiplyScalar(maxSpd);
+  if (dir.lengthSq() > 1e-4) {
+    dir.normalize().multiplyScalar(maxSpd * analog);
     player.vel.lerp(dir, 1 - Math.exp(-dt * 1.5));
   } else player.vel.multiplyScalar(Math.exp(-dt * 0.9));
   player.vel.y += breath.buoy * dt;
@@ -707,7 +725,7 @@ function step(dt, t) {
   // foco de interacción
   focus = findFocus();
   if (focus && !card) {
-    $('prompt').innerHTML = `<kbd>E</kbd>Observar · ${SPECIES[focus.species].name}`;
+    $('prompt').innerHTML = `${TOUCH ? '👁 ' : '<kbd>E</kbd>'}Observar · ${SPECIES[focus.species].name}`;
     $('prompt').classList.remove('hidden');
     if (!greeted.has(focus.species) && focus.dist < (RANGE[focus.species] ?? 3) * 0.75) {
       greeted.add(focus.species);
@@ -715,6 +733,7 @@ function step(dt, t) {
     }
   } else $('prompt').classList.add('hidden');
   $('crosshair').classList.toggle('on', !!focus);
+  if (TOUCH) $('t-obs').classList.toggle('ready', !!focus && !card);
 
   // globo de diálogo proyectado sobre el organismo
   if (bubbleTarget) {
@@ -737,7 +756,7 @@ function step(dt, t) {
   updateHUD(dt);
   // el visor se empaña con el tiempo y el esfuerzo (agua a 10 °C, cara tibia)
   if (mode === 'fp') maskFog = Math.min(0.85, maskFog + dt * (0.0032 + player.effort * 0.005));
-  if (maskFog > 0.45 && !dive.hints.fog) { dive.hints.fog = true; toast('Visor empañado: presiona R para vaciar la máscara'); }
+  if (maskFog > 0.45 && !dive.hints.fog) { dive.hints.fog = true; toast(kb('Visor empañado: presiona R para vaciar la máscara', 'Visor empañado: toca 💨 para vaciar la máscara')); }
   if (flood > 0) {
     flood += dt * 1.1;
     maskFog = Math.max(0, maskFog - dt * 1.2);
@@ -820,6 +839,18 @@ renderLog();
 $('n-species').textContent = `${SPECIES_ORDER.length} especies`;
 frame();
 $('go').disabled = false; $('go').textContent = 'Elegir punto de inmersión';
+
+// ---------------- Teléfonos y tabletas ----------------
+if (TOUCH) {
+  initTouch({ keys, look, action, onTap: () => { if (phase === 'entry') { entry.skip(); return true; } return false; } });
+  // la ficha, la bitácora y el aviso de observar se cierran o activan tocándolos
+  $('card').addEventListener('click', () => card && closeCard());
+  $('log').addEventListener('click', toggleLog);
+  $('prompt').addEventListener('click', () => action('KeyE'));
+  $('t-snd').classList.toggle('off', muted);
+  $('t-gfx').classList.toggle('off', !hiQ);
+}
+$('bm-close').addEventListener('click', () => { if (started && nav.isOpen()) toggleMap(); });
 window.__dive = { player, setMode, creatures, world, camera, diver, setPaused, specimen, nav, toggleMap, fx, setFog: (v) => (maskFog = v), render: () => renderFrame(), setQuality, lightPass, bloom, mirror, dyn, setRenderScale, entry, beginEntry, phase: () => phase,
   tick: (dt = 1 / 30) => { const t = (U.uTime.value += dt); if (phase === 'entry' || phase === 'fading') entryStep(dt, t); else if (started) step(dt, t); renderFrame(); },
   step: (dt = 1 / 60) => { const t = (U.uTime.value += dt); step(dt, t); } };

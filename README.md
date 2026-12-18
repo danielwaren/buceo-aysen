@@ -33,6 +33,18 @@ Al empezar se abre la carta para elegir el punto de inmersión: cinco puntos sug
 - **Postproceso** (`js/post.js`): oclusión ambiental calculada desde la profundidad (sombras de contacto), rayos de sol volumétricos bajo el agua (a media resolución), resplandor y reflejo plano real de la superficie cuando la cámara está sobre el agua.
 - `G` alterna calidad alta y baja (queda guardada en el navegador). La resolución interna se ajusta sola para sostener unos 38 cuadros por segundo o más. En una Intel Iris Plus a 1024×768, un cuadro bajo el agua toma ~23 ms en alta y ~17 ms en baja; sobre el agua, con reflejo, ~29 ms.
 
+## Teléfonos y tabletas
+
+En pantallas táctiles el juego se maneja como un juego móvil, con el teléfono en horizontal. Al pulsar «Elegir punto de inmersión» se pide pantalla completa y orientación horizontal: Android/Chrome gira solo y en iPhone aparece un aviso para girar el teléfono.
+
+- **Joystick** con el pulgar izquierdo (aparece donde apoyas el dedo): nadar. Llevado al fondo del recorrido da la patada fuerte.
+- **Deslizar** en la mitad derecha: mirar alrededor.
+- **Botones**: ▲ subir, ▼ bajar y 👁 Observar, que se ilumina cuando hay un organismo cerca. Abajo al centro están cámara, linterna, visor, bitácora, mapa, sonido y gráficos.
+- La ficha y la bitácora se cierran tocándolas. El mapa se maneja con un toque para marcar destino, arrastre para moverlo y pellizco para el zoom, y se cierra con ✕.
+- El radar y el computador de muñeca se achican a las esquinas superiores. En el teléfono se parte en calidad gráfica baja; el botón ✨ la sube.
+
+El código está en `js/touch.js`; los estilos, al final de `css/style.css` (clase `body.touch`).
+
 ## Costa real (OpenStreetMap)
 
 La línea de costa, el río, las calles, las construcciones y el muelle de Puerto Cisnes vienen de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL). `tools/build_coast.py` convierte el extracto `tools/osm/cisnes-osm.json` en `data/cisnes.json`, con coordenadas locales y un campo de distancia a la costa que moldea el fondo 3D y el mapa (tecla M):
@@ -58,5 +70,6 @@ La zona de buceo va desde el roquerío hasta el puerto. Ahí están el muelle pr
 - `js/specimen.js`: vista en primer plano del organismo en la ficha
 - `js/nav.js`: carta náutica generada del fondo, radar estilo GTA (marcadores, objetivos, profundímetro) y mapa completo con destino
 - `js/entry.js`: elección del punto de inmersión y escena de entrada (volteo de espalda o paso de gigante)
+- `js/touch.js`: controles táctiles (joystick, mirada, botones) y pantalla completa horizontal en teléfonos
 - `js/textures.js`: carga de texturas y cielo HDRI, muestreo triplanar y detalle para materiales estándar
 - `js/post.js`: oclusión ambiental, rayos de sol y reflejo de la superficie

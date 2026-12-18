@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#06191c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Buceo científico · Puerto Cisnes, Aysén</title>
   <meta name="description" content="Experiencia inmersiva en 3D: buceo científico en el Canal Puyuhuapi, Puerto Cisnes, Región de Aysén." />
   <link rel="stylesheet" href="css/style.css" />
@@ -36,6 +40,25 @@
     <g id="drops"></g>
   </svg>
 
+
+  <!-- Controles táctiles (teléfonos y tabletas) -->
+  <div id="touch">
+    <div class="stick"><i></i></div>
+    <div class="t-bar">
+      <button data-key="KeyC" aria-label="Cambiar cámara"><span>🎥</span>Cámara</button>
+      <button data-key="KeyL" aria-label="Linterna"><span>🔦</span>Luz</button>
+      <button data-key="KeyR" aria-label="Vaciar visor"><span>💨</span>Visor</button>
+      <button data-key="KeyB" aria-label="Bitácora"><span>📋</span>Bitácora</button>
+      <button data-key="KeyM" aria-label="Mapa"><span>🗺️</span>Mapa</button>
+      <button data-key="KeyN" id="t-snd" aria-label="Sonido"><span>🔊</span>Sonido</button>
+      <button data-key="KeyG" id="t-gfx" aria-label="Calidad gráfica"><span>✨</span>Gráficos</button>
+    </div>
+    <div class="t-act">
+      <button data-key="Space" data-hold class="t-up" aria-label="Subir">▲<small>Subir</small></button>
+      <button data-key="KeyQ" data-hold class="t-down" aria-label="Bajar">▼<small>Bajar</small></button>
+      <button data-key="KeyE" id="t-obs" aria-label="Observar">👁<small>Observar</small></button>
+    </div>
+  </div>
 
   <!-- HUD -->
   <div id="hud" class="hidden">
@@ -91,13 +114,13 @@
       <p id="card-speech"></p>
       <ul id="card-facts"></ul>
       <div class="card-meta"><span id="card-depth"></span><span id="card-status"></span><span id="card-log"></span></div>
-      <div class="card-hint">E cerrar</div>
+      <div class="card-hint"><span class="kb-only">E cerrar</span><span class="touch-only">Toca la ficha para cerrar</span></div>
     </div>
     <div id="log" class="hidden">
       <h3>Censo visual · Transecto Puerto Cisnes</h3>
       <div id="log-progress"></div>
       <ul id="log-list"></ul>
-      <div class="log-hint">B cerrar</div>
+      <div class="log-hint"><span class="kb-only">B cerrar</span><span class="touch-only">Toca para cerrar</span></div>
     </div>
     <div id="toasts"></div>
     <div id="bigmap" class="hidden">
@@ -125,7 +148,9 @@
         <div id="pick-info"></div>
         <button id="pick-go" disabled>Sumergirse aquí</button>
       </div>
-      <footer><span><kbd>Clic</kbd> marcar destino</span><span><kbd>Clic der.</kbd> quitar</span><span><kbd>Rueda</kbd> zoom</span><span><kbd>Arrastrar</kbd> mover</span><span><kbd>M</kbd> cerrar</span></footer>
+      <button id="bm-close" class="touch-only" aria-label="Cerrar mapa">✕</button>
+      <footer class="touch-only"><span>Toca para marcar destino</span><span>Arrastra para mover</span><span>Pellizca para zoom</span></footer>
+      <footer class="kb-only"><span><kbd>Clic</kbd> marcar destino</span><span><kbd>Clic der.</kbd> quitar</span><span><kbd>Rueda</kbd> zoom</span><span><kbd>Arrastrar</kbd> mover</span><span><kbd>M</kbd> cerrar</span></footer>
       <div class="bm-attrib">Costa, río, calles y construcciones: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
     </div>
     <div id="keys">
@@ -141,8 +166,14 @@
       <h1>Canal Puyuhuapi<br /><span>Puerto Cisnes</span></h1>
       <div class="brief-coords">44°44′ S · 72°42′ O</div>
       <p>Inmersión de censo visual en el bosque de huiro frente a Puerto Cisnes. Equipo: traje seco, capucha y guantes secos, ala con placa, botella de acero de 12 L con EAN32. Agua a 9–12 °C, visibilidad 10–15 m y una capa de agua dulce de los ríos y glaciares en los primeros metros.</p>
-      <p class="mission">Misión: registra las <b id="n-species">17 especies</b> del transecto (bosque de huiro, roquerío y veril). Acércate y presiona <kbd>E</kbd> para que cada organismo te cuente quién es.</p>
-      <div class="brief-grid">
+      <p class="mission">Misión: registra las <b id="n-species">17 especies</b> del transecto (bosque de huiro, roquerío y veril). Acércate y <span class="kb-only">presiona <kbd>E</kbd></span><span class="touch-only">toca <b>👁 Observar</b></span> para que cada organismo te cuente quién es.</p>
+      <div class="brief-grid touch-only">
+        <div><b>🕹️ Joystick</b><br />pulgar izquierdo: nadar (al fondo, patada fuerte)</div>
+        <div><b>👆 Deslizar</b><br />mitad derecha: mirar alrededor</div>
+        <div><b>▲ ▼</b><br />subir / bajar</div>
+        <div><b>👁 Observar</b><br />cuando un organismo esté cerca</div>
+      </div>
+      <div class="brief-grid kb-only">
         <div><kbd>W A S D</kbd> + ratón<br />nadar y mirar</div>
         <div><kbd>Espacio</kbd> / <kbd>Q</kbd><br />subir / bajar</div>
         <div><kbd>C</kbd><br />1ª persona / vista general</div>
@@ -153,12 +184,13 @@
         <div><kbd>E</kbd><br />observar un organismo</div>
       </div>
       <button id="go" disabled>Cargando modelos…</button>
-      <div class="brief-note">Usa audífonos para escuchar la respiración del regulador.</div>
+      <div class="brief-note">Usa audífonos para escuchar la respiración del regulador.<span class="touch-only"> Se juega con el teléfono en horizontal.</span></div>
     </div>
   </div>
   <div id="pause" class="hidden"><div><b>Pausa</b><span>Haz clic para continuar la inmersión</span></div></div>
-  <div id="entry-cap" class="hidden"><b></b><span></span><small>Espacio · saltar la entrada</small></div>
+  <div id="entry-cap" class="hidden"><b></b><span></span><small class="kb-only">Espacio · saltar la entrada</small><small class="touch-only">Toca la pantalla para saltar la entrada</small></div>
   <div id="fade"></div>
+  <div id="rotate"><div><div class="rot-phone"></div><b>Gira tu teléfono</b><span>La inmersión se juega en horizontal</span></div></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

@@ -488,33 +488,55 @@ export function createNav({ world, creatures, coast, start, isLogged }) {
     cb(s);
   });
 
-  big.addEventListener('mousedown', (e) => { drag = { x: e.clientX, y: e.clientY, vx: view.x, vz: view.z, moved: false }; });
-  addEventListener('mousemove', (e) => {
+  // ratón y dedo con los mismos eventos: tocar/clic marca, arrastrar mueve, rueda o pellizco hace zoom
+  big.style.touchAction = 'none';
+  const pts = new Map();
+  let pinch = null;
+  const zoomAt = (sx, sy, ppm) => {
+    const r = big.getBoundingClientRect(), [wx, wz] = toWorld(sx, sy, r.width, r.height);
+    view.ppm = clamp(ppm, regional ? 0.16 : 1.2, 12);
+    view.x = wx - (sx - r.width / 2) / view.ppm; view.z = wz - (sy - r.height / 2) / view.ppm;
+  };
+  const twoPts = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  big.addEventListener('pointerdown', (e) => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { big.setPointerCapture(e.pointerId); } catch { /* */ }
+    if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, vx: view.x, vz: view.z, moved: false, button: e.button };
+    else if (pts.size === 2) { if (drag) drag.moved = true; pinch = { ...twoPts(), ppm: view.ppm }; }
+  });
+  addEventListener('pointermove', (e) => {
     if (!open) return;
     const r = big.getBoundingClientRect();
-    hover = toWorld(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+    if (e.pointerType === 'mouse') hover = toWorld(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size >= 2) { const p = twoPts(); zoomAt(pinch.x - r.left, pinch.y - r.top, pinch.ppm * p.d / pinch.d); return; }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    if (Math.abs(dx) + Math.abs(dy) > (e.pointerType === 'mouse' ? 4 : 10)) drag.moved = true;
+    if (!drag.moved) return;
     const lim = regional ? 2300 : 400;
     view.x = clamp(drag.vx - dx / view.ppm, -lim, lim); view.z = clamp(drag.vz - dy / view.ppm, -lim, lim);
   });
-  addEventListener('mouseup', (e) => {
-    if (!open || !drag) return;
-    if (!drag.moved && e.button === 0 && e.target === big) {
+  const release = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pinch) { if (pts.size === 0) { pinch = null; drag = null; } return; }
+    if (open && drag && !drag.moved && drag.button === 0 && e.type === 'pointerup') {
       const r = big.getBoundingClientRect(), [x, z] = toWorld(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+      if (e.pointerType !== 'mouse') hover = [x, z];
       if (pick) { pick.sel = { ...pick.plan(x, z), src: null }; renderPick(); }
       else if (terrainHeight(x, z) < -0.5) waypoint = { x, z }; // solo en el agua
     }
     drag = null;
-  });
+  };
+  big.addEventListener('pointerup', release);
+  big.addEventListener('pointercancel', release);
   big.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!pick) waypoint = null; });
   big.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const r = big.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
-    const [wx, wz] = toWorld(sx, sy, r.width, r.height);
-    view.ppm = clamp(view.ppm * (e.deltaY > 0 ? 0.85 : 1.18), regional ? 0.16 : 1.2, 12);
-    view.x = wx - (sx - r.width / 2) / view.ppm; view.z = wz - (sy - r.height / 2) / view.ppm;
+    const r = big.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, view.ppm * (e.deltaY > 0 ? 0.85 : 1.18));
   }, { passive: false });
 
   function renderLegend() {

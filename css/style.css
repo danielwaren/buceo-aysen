@@ -215,3 +215,118 @@ kbd { font-family: var(--mono); font-size: 0.78em; padding: 0.1em 0.45em; border
 #entry-cap b { display: block; font: 800 22px Inter, system-ui, sans-serif; letter-spacing: 0.01em; }
 #entry-cap span { display: block; font: 600 13px Inter, system-ui, sans-serif; color: #d8ecea; margin-top: 3px; }
 #entry-cap small { display: block; margin-top: 10px; font: 600 11px var(--mono); color: rgba(255,255,255,0.6); }
+
+/* ======================================================================
+   Teléfonos y tabletas: controles táctiles estilo juego, HUD compacto
+   ====================================================================== */
+body:not(.touch) .touch-only { display: none !important; }
+body.touch .kb-only { display: none !important; }
+body.touch { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; overscroll-behavior: none; touch-action: none; }
+body.touch #keys, body.touch #pause { display: none !important; }
+
+#touch { display: none; position: fixed; inset: 0; z-index: 3; touch-action: none; }
+body.touch.playing #touch { display: block; }
+#touch .stick, #touch .t-bar, #touch .t-act { display: none; }
+body.diving #touch .stick, body.diving #touch .t-bar, body.diving #touch .t-act { display: flex; }
+
+/* joystick: reposa abajo a la izquierda y aparece donde apoyas el pulgar */
+#touch .stick { position: absolute; left: calc(env(safe-area-inset-left) + 96px); top: calc(100% - 100px); width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(6, 24, 28, 0.15) 40%, rgba(6, 24, 28, 0.45)); border: 2px solid rgba(200, 245, 238, 0.28); opacity: 0.55; transition: opacity 0.2s, border-color 0.2s; pointer-events: none; }
+#touch .stick.on { opacity: 1; }
+#touch .stick.sprint { border-color: var(--accent); }
+#touch .stick i { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(240, 255, 252, 0.9), rgba(150, 215, 205, 0.75)); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+#touch .stick.sprint i { background: radial-gradient(circle at 40% 35%, #ffd2b8, var(--accent)); }
+
+#touch button { font-family: var(--font); color: var(--ink); border: 1px solid rgba(200, 245, 238, 0.3); background: rgba(6, 24, 28, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); touch-action: none; cursor: pointer; padding: 0; }
+#touch button.down { background: rgba(255, 122, 61, 0.55); border-color: var(--accent); transform: scale(0.94); }
+
+/* barra de herramientas abajo al centro */
+#touch .t-bar { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 8px); transform: translateX(-50%); gap: 5px; }
+#touch .t-bar button { width: 48px; height: 46px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 8.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--mute); }
+#touch .t-bar button span { font-size: 18px; line-height: 1; }
+#touch .t-bar button.off { opacity: 0.45; }
+
+/* botones de acción abajo a la derecha, como en un mando */
+#touch .t-act { position: absolute; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 12px); width: 176px; height: 150px; }
+#touch .t-act button { position: absolute; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
+#touch .t-act small { font-size: 8.5px; font-weight: 600; margin-top: 2px; color: var(--mute); }
+#touch .t-up { left: 0; top: 4px; width: 62px; height: 62px; }
+#touch .t-down { left: 0; bottom: 4px; width: 62px; height: 62px; }
+#t-obs { right: 0; top: 50%; width: 92px; height: 92px; margin-top: -46px; font-size: 30px !important; background: rgba(6, 24, 28, 0.6); }
+#t-obs.ready { border: 2px solid var(--accent); background: rgba(255, 122, 61, 0.35); box-shadow: 0 0 0 0 rgba(255, 122, 61, 0.6); animation: obsPulse 1.2s ease-out infinite; }
+#t-obs.ready small { color: #ffe1d1; }
+@keyframes obsPulse { to { box-shadow: 0 0 0 16px rgba(255, 122, 61, 0); } }
+body.touch.card-open #touch .t-act { display: none; }
+
+/* HUD compacto: radar arriba a la izquierda, computador arriba a la derecha (como en los juegos móviles) */
+body.touch #radar { left: calc(env(safe-area-inset-left) + 8px); top: 8px; bottom: auto; scale: 0.56; transform-origin: top left; }
+body.touch #computer { right: calc(env(safe-area-inset-right) + 6px); top: 6px; bottom: auto; scale: 0.5; transform-origin: top right; }
+body.touch #hud.card-open #computer { transform: none; opacity: 0; }
+body.touch .dc-strap { display: none; }
+body.touch #compass { top: 6px; width: 260px; margin-left: -130px; }
+body.touch #compass-read { top: 36px; font-size: 12px; }
+body.touch #toasts { top: 60px; max-width: 46vw; }
+body.touch .toast { font-size: 12px; padding: 6px 12px; text-align: center; border-radius: 14px; }
+body.touch #prompt { top: auto; bottom: 64px; pointer-events: auto; font-size: 14px; padding: 9px 16px; background: rgba(255, 122, 61, 0.28); border-color: rgba(255, 122, 61, 0.7); }
+body.touch #bubble { max-width: 220px; font-size: 13px; }
+
+/* ficha y bitácora: se cierran tocándolas */
+body.touch #card { pointer-events: auto; right: calc(env(safe-area-inset-right) + 8px); top: 8px; bottom: 8px; width: min(400px, 56vw); overflow-y: auto; padding: 12px 14px 10px; }
+body.touch #specimen-wrap { height: 34vh; min-height: 110px; margin: -2px -4px 8px; }
+body.touch #card h2 { font-size: 21px; }
+body.touch #card-speech { font-size: 13.5px; min-height: 0; margin: 8px 0; }
+body.touch #log { pointer-events: auto; max-height: calc(100% - 20px); overflow-y: auto; width: min(560px, 90vw); padding: 14px 16px; }
+body.touch #log-list li { font-size: 12.5px; }
+
+/* mapa en el teléfono */
+body.touch #bigmap aside { display: none; }
+body.touch #bigmap header { left: calc(env(safe-area-inset-left) + 14px); top: 10px; }
+body.touch #bigmap h3 { font-size: 18px; }
+body.touch #bigmap footer { bottom: 8px; gap: 10px; font-size: 11px; padding: 5px 12px; }
+body.touch .bm-attrib { bottom: 40px; left: 14px; font-size: 10px; }
+#bm-close { position: absolute; right: calc(env(safe-area-inset-right) + 12px); top: 12px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: rgba(3, 14, 20, 0.85); color: var(--ink); font-size: 20px; cursor: pointer; }
+#bigmap.pick #bm-close { display: none !important; }
+body.touch #bm-pick { right: calc(env(safe-area-inset-right) + 8px); top: 8px; bottom: 8px; width: min(270px, 42vw); padding: 12px; gap: 8px; }
+body.touch #pick-list button { padding: 8px 9px; }
+body.touch #pick-go { padding: 14px; font-size: 16px; position: sticky; bottom: 0; }
+
+/* entrada al agua */
+body.touch #entry-cap b { font-size: 18px; }
+
+/* aviso para girar el teléfono */
+#rotate { display: none; position: fixed; inset: 0; z-index: 30; place-items: center; text-align: center; background: radial-gradient(ellipse at 50% 30%, #12474c, #06191c 70%); }
+#rotate > div { display: grid; gap: 8px; justify-items: center; padding: 24px; }
+#rotate b { font-size: 24px; }
+#rotate span { color: var(--mute); font-size: 15px; }
+.rot-phone { width: 46px; height: 80px; margin-bottom: 14px; border: 3px solid var(--ink); border-radius: 9px; position: relative; animation: rotPhone 2.2s ease-in-out infinite; }
+.rot-phone::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 12px; height: 3px; margin-left: -6px; border-radius: 2px; background: var(--ink); }
+@keyframes rotPhone { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { body.touch.playing #rotate { display: grid; } }
+
+/* portada en pantallas pequeñas: se puede desplazar y todo cabe */
+body.touch #start { overflow-y: auto; touch-action: pan-y; place-items: start center; }
+body.touch .brief { padding: calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 18px) 24px calc(env(safe-area-inset-left) + 18px); }
+@media (max-height: 520px) {
+  .brief { width: min(860px, 94vw); padding: 14px 20px 18px; }
+  .brief h1 { font-size: clamp(28px, 9vh, 44px); }
+  .brief-coords { margin-bottom: 8px; }
+  .brief p { font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
+  .brief-grid { margin: 10px 0 12px; gap: 6px; font-size: 11px; }
+  .brief-grid div { padding: 7px 8px; line-height: 1.4; }
+  #go { padding: 12px 28px; font-size: 15px; }
+}
+@media (max-width: 560px) {
+  .brief h1 { font-size: 38px; }
+  .brief p { font-size: 14px; }
+  .brief-grid { grid-template-columns: 1fr 1fr; }
+}
+/* teléfonos pequeños en horizontal: barra más angosta */
+@media (max-width: 720px) {
+  #touch .t-bar button { width: 40px; height: 42px; font-size: 0; }
+  #touch .t-bar button span { font-size: 17px; }
+  #touch .t-act { width: 150px; height: 132px; }
+  #t-obs { width: 80px; height: 80px; margin-top: -40px; }
+  #touch .t-up, #touch .t-down { width: 54px; height: 54px; }
+}
+body.touch .pk-help { display: none; }
+body.touch #pick-go { box-shadow: 0 -10px 14px rgba(3, 14, 20, 0.95); }
+body.touch #pick-go:disabled { opacity: 1; background: #3b2b22; color: #a08a7e; }
