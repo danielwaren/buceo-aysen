@@ -37,9 +37,9 @@ Al empezar se abre la carta para elegir el punto de inmersión: cinco puntos sug
 
 En pantallas táctiles el juego se maneja como un juego móvil, con el teléfono en horizontal. Al pulsar «Elegir punto de inmersión» se pide pantalla completa y orientación horizontal: Android/Chrome gira solo y en iPhone aparece un aviso para girar el teléfono. Si la pantalla no gira (bloqueo de rotación, o navegador interno de WhatsApp/Instagram), el aviso lo explica y ofrece «Jugar en vertical», con controles reacomodados y un campo de visión más abierto.
 
-- **Joystick** con el pulgar izquierdo (aparece donde apoyas el dedo): nadar. Llevado al fondo del recorrido da la patada fuerte.
-- **Deslizar** en la mitad derecha: mirar alrededor.
-- **Botones**: ▲ subir, ▼ bajar y 👁 Observar, que se ilumina cuando hay un organismo cerca. Abajo al centro están cámara, linterna, visor, bitácora, mapa, sonido y gráficos.
+- **Joystick izquierdo** (aparece donde apoyas el dedo): nadar. Llevado al fondo del recorrido da la patada fuerte.
+- **Joystick derecho** con el otro pulgar: mueve la mirada; cuanto más se empuja, más rápido gira.
+- **Botones**: ▲ subir y ▼ bajar sobre el joystick derecho; 👁 Observar sobre el izquierdo, que se ilumina cuando hay un organismo cerca. Abajo al centro están cámara, linterna, visor, bitácora, mapa, sonido y gráficos.
 - La ficha y la bitácora se cierran tocándolas. El mapa se maneja con un toque para marcar destino, arrastre para moverlo y pellizco para el zoom, y se cierra con ✕.
 - El radar y el computador de muñeca se achican a las esquinas superiores. En el teléfono se parte en calidad gráfica baja; el botón ✨ la sube.
 

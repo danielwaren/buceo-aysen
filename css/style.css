@@ -226,14 +226,19 @@ body.touch #keys, body.touch #pause { display: none !important; }
 
 #touch { display: none; position: fixed; inset: 0; z-index: 3; touch-action: none; }
 body.touch.playing #touch { display: block; }
-#touch .stick, #touch .t-bar, #touch .t-act { display: none; }
-body.diving #touch .stick, body.diving #touch .t-bar, body.diving #touch .t-act { display: flex; }
+#touch .stick, #touch .t-bar, #touch .t-lift, #t-obs { display: none; }
+body.diving #touch .stick, body.diving #touch .t-bar, body.diving #touch .t-lift, body.diving #t-obs { display: flex; }
 
-/* joystick: reposa abajo a la izquierda y aparece donde apoyas el pulgar */
-#touch .stick { position: absolute; left: calc(env(safe-area-inset-left) + 96px); top: calc(100% - 100px); width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(6, 24, 28, 0.15) 40%, rgba(6, 24, 28, 0.45)); border: 2px solid rgba(200, 245, 238, 0.28); opacity: 0.55; transition: opacity 0.2s, border-color 0.2s; pointer-events: none; }
+/* dos joysticks: nadar (izquierda) y mirar (derecha); reposan abajo y aparecen donde apoyas el pulgar */
+#touch .stick { position: absolute; top: calc(100% - env(safe-area-inset-bottom) - 100px); width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(6, 24, 28, 0.15) 40%, rgba(6, 24, 28, 0.45)); border: 2px solid rgba(200, 245, 238, 0.28); opacity: 0.55; transition: opacity 0.2s, border-color 0.2s; pointer-events: none; }
+#touch .stick.move { left: calc(env(safe-area-inset-left) + 96px); }
+#touch .stick.cam { left: calc(100% - env(safe-area-inset-right) - 96px); }
+#touch .stick::after { content: attr(data-label); position: absolute; top: 100%; margin-top: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(220, 245, 240, 0.75); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+#touch .stick.on::after { opacity: 0; }
 #touch .stick.on { opacity: 1; }
 #touch .stick.sprint { border-color: var(--accent); }
 #touch .stick i { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(240, 255, 252, 0.9), rgba(150, 215, 205, 0.75)); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+#touch .stick.cam i { background: radial-gradient(circle at 40% 35%, rgba(235, 250, 255, 0.9), rgba(140, 195, 225, 0.75)); }
 #touch .stick.sprint i { background: radial-gradient(circle at 40% 35%, #ffd2b8, var(--accent)); }
 
 #touch button { font-family: var(--font); color: var(--ink); border: 1px solid rgba(200, 245, 238, 0.3); background: rgba(6, 24, 28, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); touch-action: none; cursor: pointer; padding: 0; }
@@ -245,17 +250,16 @@ body.diving #touch .stick, body.diving #touch .t-bar, body.diving #touch .t-act 
 #touch .t-bar button span { font-size: 18px; line-height: 1; }
 #touch .t-bar button.off { opacity: 0.45; }
 
-/* botones de acción abajo a la derecha, como en un mando */
-#touch .t-act { position: absolute; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 12px); width: 176px; height: 150px; }
-#touch .t-act button { position: absolute; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
-#touch .t-act small { font-size: 8.5px; font-weight: 600; margin-top: 2px; color: var(--mute); }
-#touch .t-up { left: 0; top: 4px; width: 62px; height: 62px; }
-#touch .t-down { left: 0; bottom: 4px; width: 62px; height: 62px; }
-#t-obs { right: 0; top: 50%; width: 92px; height: 92px; margin-top: -46px; font-size: 30px !important; background: rgba(6, 24, 28, 0.6); }
-#t-obs.ready { border: 2px solid var(--accent); background: rgba(255, 122, 61, 0.35); box-shadow: 0 0 0 0 rgba(255, 122, 61, 0.6); animation: obsPulse 1.2s ease-out infinite; }
+/* subir y bajar junto al joystick de la mirada; Observar junto al de nado */
+#touch .t-lift { position: absolute; right: calc(env(safe-area-inset-right) + 168px); bottom: calc(env(safe-area-inset-bottom) + 66px); flex-direction: column; gap: 8px; }
+#touch .t-lift button, #t-obs { border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
+#touch .t-lift button { width: 56px; height: 56px; }
+#touch small { font-size: 8.5px; font-weight: 600; margin-top: 2px; color: var(--mute); }
+#t-obs { position: absolute; left: calc(env(safe-area-inset-left) + 168px); bottom: calc(env(safe-area-inset-bottom) + 70px); width: 80px; height: 80px; font-size: 28px !important; background: rgba(6, 24, 28, 0.6); opacity: 0.7; }
+#t-obs.ready { opacity: 1; border: 2px solid var(--accent); background: rgba(255, 122, 61, 0.35); box-shadow: 0 0 0 0 rgba(255, 122, 61, 0.6); animation: obsPulse 1.2s ease-out infinite; }
 #t-obs.ready small { color: #ffe1d1; }
 @keyframes obsPulse { to { box-shadow: 0 0 0 16px rgba(255, 122, 61, 0); } }
-body.touch.card-open #touch .t-act { display: none; }
+body.touch.card-open #touch .t-lift, body.touch.card-open #t-obs { display: none; }
 
 /* HUD compacto: radar arriba a la izquierda, computador arriba a la derecha (como en los juegos móviles) */
 body.touch #radar { left: calc(env(safe-area-inset-left) + 8px); top: 8px; bottom: auto; scale: 0.56; transform-origin: top left; }
@@ -325,9 +329,8 @@ body.touch .brief { padding: calc(env(safe-area-inset-top) + 18px) calc(env(safe
 @media (max-width: 720px) {
   #touch .t-bar button { width: 40px; height: 42px; font-size: 0; }
   #touch .t-bar button span { font-size: 17px; }
-  #touch .t-act { width: 150px; height: 132px; }
-  #t-obs { width: 80px; height: 80px; margin-top: -40px; }
-  #touch .t-up, #touch .t-down { width: 54px; height: 54px; }
+  #touch .t-lift button { width: 50px; height: 50px; }
+  #t-obs { width: 70px; height: 70px; }
 }
 body.touch .pk-help { display: none; }
 body.touch #pick-go { box-shadow: 0 -10px 14px rgba(3, 14, 20, 0.95); }
@@ -336,14 +339,17 @@ body.touch #pick-go:disabled { opacity: 1; background: #3b2b22; color: #a08a7e; 
 /* ---------- teléfono en vertical (cuando no se puede girar) ---------- */
 @media (orientation: portrait) {
   body.touch #touch .t-bar { left: 0; right: 0; transform: none; justify-content: center; bottom: calc(env(safe-area-inset-bottom) + 8px); }
-  body.touch #touch .t-act { bottom: calc(env(safe-area-inset-bottom) + 66px); right: 10px; }
-  body.touch #touch .stick { top: calc(100% - env(safe-area-inset-bottom) - 150px); left: 88px; }
+  body.touch #touch .stick { top: calc(100% - env(safe-area-inset-bottom) - 150px); }
+  body.touch #touch .stick.move { left: 88px; }
+  body.touch #touch .stick.cam { left: calc(100% - 88px); }
+  body.touch #touch .t-lift { right: 22px; bottom: calc(env(safe-area-inset-bottom) + 232px); flex-direction: row; gap: 10px; }
+  body.touch #t-obs { left: 26px; bottom: calc(env(safe-area-inset-bottom) + 232px); }
   body.touch #radar { scale: 0.48; }
   body.touch #computer { scale: 0.44; }
   body.touch #compass { top: 104px; width: 230px; margin-left: -115px; }
   body.touch #compass-read { top: 134px; }
   body.touch #toasts { top: 164px; max-width: 86vw; }
-  body.touch #prompt { bottom: calc(env(safe-area-inset-bottom) + 230px); }
+  body.touch #prompt { bottom: calc(env(safe-area-inset-bottom) + 320px); }
   /* ficha como hoja inferior */
   body.touch #card { left: 8px; right: 8px; top: auto; bottom: calc(env(safe-area-inset-bottom) + 8px); width: auto; max-height: 62%; }
   body.touch #specimen-wrap { height: 20vh; }

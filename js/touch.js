@@ -1,60 +1,67 @@
-// Controles táctiles estilo juego móvil: joystick a la izquierda para nadar,
-// deslizar a la derecha para mirar y botones de acción como en un mando.
+// Controles táctiles estilo juego móvil: joystick izquierdo para nadar,
+// joystick derecho para mover la mirada y botones de acción a los costados.
 
 export const TOUCH = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && matchMedia('(hover: none)').matches);
 if (TOUCH) document.body.classList.add('touch'); // antes de cargar, para que la portada ya muestre la ayuda táctil
 
-// estado analógico del joystick: x = derecha, y = abajo (atrás), en [-1, 1]
-export const stick = { x: 0, y: 0, mag: 0, active: false };
+// estado analógico de cada joystick: x = derecha, y = abajo, en [-1, 1]
+export const stick = { x: 0, y: 0, mag: 0, active: false };    // nado
+export const camStick = { x: 0, y: 0, mag: 0, active: false }; // mirada
 
-const R = 56; // radio de recorrido del joystick (px)
+const R = 56; // radio de recorrido de los joysticks (px)
 
-export function initTouch({ keys, look, action, onTap }) {
+// joystick que aparece donde se apoya el pulgar y vuelve a su sitio al soltar
+function makeStick(base, state, sprintAt) {
+  const knob = base.querySelector('i');
+  let id = null, sx = 0, sy = 0;
+  return {
+    get id() { return id; },
+    start(e) {
+      id = e.pointerId; sx = e.clientX; sy = e.clientY;
+      base.style.left = `${sx}px`; base.style.top = `${sy}px`; base.classList.add('on');
+      state.active = true;
+    },
+    move(e) {
+      let dx = e.clientX - sx, dy = e.clientY - sy;
+      const d = Math.hypot(dx, dy);
+      if (d > R) { dx *= R / d; dy *= R / d; }
+      state.x = dx / R; state.y = dy / R; state.mag = Math.min(1, d / R);
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      if (sprintAt) base.classList.toggle('sprint', state.mag > sprintAt);
+    },
+    rest() {
+      id = null; state.x = state.y = state.mag = 0; state.active = false;
+      base.classList.remove('on', 'sprint'); base.style.left = base.style.top = '';
+      knob.style.transform = '';
+    },
+  };
+}
+
+export function initTouch({ keys, action, onTap }) {
   document.body.classList.add('touch');
   const root = document.getElementById('touch');
-  const base = root.querySelector('.stick'), knob = base.querySelector('i');
-  let stickId = null, lookId = null, sx = 0, sy = 0, lx = 0, ly = 0;
-
-  const restStick = () => {
-    stickId = null; stick.x = stick.y = stick.mag = 0; stick.active = false;
-    base.classList.remove('on', 'sprint'); base.style.left = base.style.top = '';
-    knob.style.transform = '';
-  };
+  const move = makeStick(root.querySelector('.stick.move'), stick, 0.92);
+  const cam = makeStick(root.querySelector('.stick.cam'), camStick, 0);
 
   root.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
     e.preventDefault();
     if (onTap && onTap()) return; // p. ej. saltar la entrada al agua
     if (!document.body.classList.contains('diving')) return;
-    if (e.clientX < innerWidth * 0.45 && stickId === null) {
-      stickId = e.pointerId; sx = e.clientX; sy = e.clientY;
-      base.style.left = `${sx}px`; base.style.top = `${sy}px`; base.classList.add('on');
-      stick.active = true;
-    } else if (lookId === null) {
-      lookId = e.pointerId; lx = e.clientX; ly = e.clientY;
-    } else return;
+    const s = e.clientX < innerWidth * 0.5 ? move : cam;
+    if (s.id !== null) return;
+    s.start(e);
     try { root.setPointerCapture(e.pointerId); } catch { /* algunos navegadores no capturan */ }
   }, { passive: false });
 
   root.addEventListener('pointermove', (e) => {
-    if (e.pointerId === stickId) {
-      let dx = e.clientX - sx, dy = e.clientY - sy;
-      const d = Math.hypot(dx, dy);
-      if (d > R) { dx *= R / d; dy *= R / d; }
-      stick.x = dx / R; stick.y = dy / R; stick.mag = Math.min(1, d / R);
-      knob.style.transform = `translate(${dx}px, ${dy}px)`;
-      base.classList.toggle('sprint', stick.mag > 0.92);
-    } else if (e.pointerId === lookId) {
-      // media pantalla de recorrido ≈ 100° de giro, independiente del tamaño del teléfono
-      const k = 3.6 / innerWidth / 0.0022;
-      look((e.clientX - lx) * k, (e.clientY - ly) * k * 0.8);
-      lx = e.clientX; ly = e.clientY;
-    }
+    if (e.pointerId === move.id) move.move(e);
+    else if (e.pointerId === cam.id) cam.move(e);
   });
 
   const end = (e) => {
-    if (e.pointerId === stickId) restStick();
-    if (e.pointerId === lookId) lookId = null;
+    if (e.pointerId === move.id) move.rest();
+    if (e.pointerId === cam.id) cam.rest();
   };
   root.addEventListener('pointerup', end);
   root.addEventListener('pointercancel', end);
@@ -73,7 +80,7 @@ export function initTouch({ keys, look, action, onTap }) {
     }
   }
 
-  return { reset() { restStick(); lookId = null; keys.clear(); } };
+  return { reset() { move.rest(); cam.rest(); keys.clear(); } };
 }
 
 // pantalla completa y orientación horizontal (Android/Chrome; en iPhone se pide girar el teléfono)

@@ -16,7 +16,7 @@ import { SPECIES, SPECIES_ORDER } from './species.js';
 import { createSpecimenViewer } from './specimen.js';
 import { createNav } from './nav.js';
 import { entryPresets, planEntry, createEntryScene, diveFlag } from './entry.js';
-import { TOUCH, stick, initTouch, goLandscape } from './touch.js';
+import { TOUCH, stick, camStick, initTouch, goLandscape } from './touch.js';
 // texto de ayuda según el dispositivo: tecla en computador, botón en el teléfono
 const kb = (key, touch) => (TOUCH ? touch : key);
 
@@ -326,7 +326,7 @@ function finishEntry(r) {
     phase = 'dive'; started = true; document.body.classList.add('diving');
     $('fade').classList.remove('on');
     toast(`Inmersión iniciada · ${entryPlan.kind === 'pier' ? entryPlan.place : 'Canal Puyuhuapi'}`);
-    setTimeout(() => toast(kb('Busca organismos y presiona E para observarlos', 'Joystick a la izquierda para nadar, desliza a la derecha para mirar y toca 👁 para observar')), 2500);
+    setTimeout(() => toast(kb('Busca organismos y presiona E para observarlos', 'Joystick izquierdo para nadar, joystick derecho para mirar y toca 👁 para observar')), 2500);
     setTimeout(() => $('keys').classList.add('fade'), 16000);
   }, 450);
   phase = 'fading';
@@ -586,6 +586,11 @@ const exhaustWorld = new THREE.Vector3(), camTarget = new THREE.Vector3(), camWa
 let bubbleAcc = 0;
 
 function step(dt, t) {
+  // joystick derecho: gira la mirada a una velocidad proporcional a cuánto se empuja
+  if (camStick.active && camStick.mag > 0.1) {
+    const m = Math.pow((camStick.mag - 0.1) / 0.9, 1.6) / camStick.mag;
+    look(camStick.x * m * 2.6 * dt / 0.0022, camStick.y * m * 1.7 * dt / 0.0022);
+  }
   // movimiento
   const f = player.forward.set(-Math.sin(player.yaw) * Math.cos(player.pitch), Math.sin(player.pitch), -Math.cos(player.yaw) * Math.cos(player.pitch));
   right.set(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
@@ -849,7 +854,7 @@ $('go').disabled = false; $('go').textContent = 'Elegir punto de inmersión';
 
 // ---------------- Teléfonos y tabletas ----------------
 if (TOUCH) {
-  initTouch({ keys, look, action, onTap: () => { if (phase === 'entry') { entry.skip(); return true; } return false; } });
+  initTouch({ keys, action, onTap: () => { if (phase === 'entry') { entry.skip(); return true; } return false; } });
   // la ficha, la bitácora y el aviso de observar se cierran o activan tocándolos
   $('card').addEventListener('click', () => card && closeCard());
   $('log').addEventListener('click', toggleLog);

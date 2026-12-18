@@ -43,7 +43,8 @@
 
   <!-- Controles táctiles (teléfonos y tabletas) -->
   <div id="touch">
-    <div class="stick"><i></i></div>
+    <div class="stick move" data-label="Nadar"><i></i></div>
+    <div class="stick cam" data-label="Mirar"><i></i></div>
     <div class="t-bar">
       <button data-key="KeyC" aria-label="Cambiar cámara"><span>🎥</span>Cámara</button>
       <button data-key="KeyL" aria-label="Linterna"><span>🔦</span>Luz</button>
@@ -53,11 +54,11 @@
       <button data-key="KeyN" id="t-snd" aria-label="Sonido"><span>🔊</span>Sonido</button>
       <button data-key="KeyG" id="t-gfx" aria-label="Calidad gráfica"><span>✨</span>Gráficos</button>
     </div>
-    <div class="t-act">
+    <div class="t-lift">
       <button data-key="Space" data-hold class="t-up" aria-label="Subir">▲<small>Subir</small></button>
       <button data-key="KeyQ" data-hold class="t-down" aria-label="Bajar">▼<small>Bajar</small></button>
-      <button data-key="KeyE" id="t-obs" aria-label="Observar">👁<small>Observar</small></button>
     </div>
+    <button data-key="KeyE" id="t-obs" aria-label="Observar">👁<small>Observar</small></button>
   </div>
 
   <!-- HUD -->
@@ -168,8 +169,8 @@
       <p>Inmersión de censo visual en el bosque de huiro frente a Puerto Cisnes. Equipo: traje seco, capucha y guantes secos, ala con placa, botella de acero de 12 L con EAN32. Agua a 9–12 °C, visibilidad 10–15 m y una capa de agua dulce de los ríos y glaciares en los primeros metros.</p>
       <p class="mission">Misión: registra las <b id="n-species">17 especies</b> del transecto (bosque de huiro, roquerío y veril). Acércate y <span class="kb-only">presiona <kbd>E</kbd></span><span class="touch-only">toca <b>👁 Observar</b></span> para que cada organismo te cuente quién es.</p>
       <div class="brief-grid touch-only">
-        <div><b>🕹️ Joystick</b><br />pulgar izquierdo: nadar (al fondo, patada fuerte)</div>
-        <div><b>👆 Deslizar</b><br />mitad derecha: mirar alrededor</div>
+        <div><b>🕹️ Joystick izquierdo</b><br />nadar (al fondo, patada fuerte)</div>
+        <div><b>🕹️ Joystick derecho</b><br />mover la mirada</div>
         <div><b>▲ ▼</b><br />subir / bajar</div>
         <div><b>👁 Observar</b><br />cuando un organismo esté cerca</div>
       </div>
