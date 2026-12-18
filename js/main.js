@@ -99,6 +99,29 @@ const fx = new ShaderPass({
       col += meniscus * 0.35;
       col *= mix(1.0, smoothstep(0.95, 0.3, length(c) * 1.15), 0.5 + uFP * 0.2);
       col += (h(vUv * uRes + fract(uTime) * 100.0) - 0.5) * 0.03;
+      // marco de la máscara: se dibuja aquí (no con SVG) para que sea opaco en todos los navegadores
+      // y se adapte a la forma de la pantalla, con los cuatro bordes y la nariz siempre a la vista
+      if (uFP > 0.001) {
+        float asp = uRes.x / uRes.y;
+        vec2 p = (vUv - 0.5) * vec2(asp, 1.0);              // en altos de pantalla, y hacia arriba
+        float mx = min(0.15, asp * 0.075), mt = 0.075, mb = 0.115;
+        float hw = asp * 0.5 - mx, hh = 0.5 - (mt + mb) * 0.5;
+        vec2 q = p - vec2(0.0, (mb - mt) * 0.5);
+        q.x *= 1.0 + q.y * 0.06;                             // el cristal se ensancha un poco hacia abajo
+        float rad = min(0.24, min(hw, hh) * 0.8);
+        vec2 b = abs(q) - vec2(hw, hh) + rad;
+        float dWin = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0) - rad;
+        float nw = min(0.25, asp * 0.27), nh = 0.15;         // bolsillo de la nariz
+        float dNose = (length((p - vec2(0.0, -0.5 + mb - 0.01)) / vec2(nw, nh)) - 1.0) * min(nw, nh);
+        float kk = 0.05, hk = clamp(0.5 + 0.5 * (dWin + dNose) / kk, 0.0, 1.0);
+        float d = mix(-dNose, dWin, hk) + kk * hk * (1.0 - hk); // > 0 fuera del cristal
+        // sombra interior del faldón y reflejo fino en el canto del cristal
+        col *= 1.0 - uFP * 0.5 * smoothstep(-0.13, 0.0, d);
+        float rim = exp(-pow((d + 0.009) / 0.004, 2.0)) * (0.05 + 0.09 * vUv.y);
+        float frame = smoothstep(-0.006, 0.02, d);
+        vec3 rubber = vec3(0.012, 0.016, 0.018) + vec3(0.02, 0.03, 0.032) * smoothstep(0.0, 0.08, d) * smoothstep(0.2, -0.5, p.y) * 0.6;
+        col = mix(col + rim * uFP, rubber, frame * uFP);
+      }
       gl_FragColor = vec4(col, 1.0);
     }`,
 });

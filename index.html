@@ -20,11 +20,6 @@
   <!-- Máscara de buceo (primera persona) -->
   <svg id="mask" class="off" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
-      <mask id="lens">
-        <rect width="1600" height="900" fill="white" />
-        <path fill="black" d="M150,190 C150,95 290,70 440,70 L1160,70 C1310,70 1450,95 1450,190 L1468,560 C1472,700 1380,795 1250,795 L1020,795 C945,795 915,740 880,700 C850,668 750,668 720,700 C685,740 655,795 580,795 L350,795 C220,795 128,700 132,560 Z" />
-      </mask>
-      <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="16" /></filter>
       <radialGradient id="drop" cx="35%" cy="35%" r="65%">
         <stop offset="0" stop-color="#ffffff" stop-opacity="0.35" />
         <stop offset="0.6" stop-color="#bfe" stop-opacity="0.08" />
@@ -35,8 +30,7 @@
         <stop offset="1" stop-color="#fff" stop-opacity="0" />
       </linearGradient>
     </defs>
-    <g filter="url(#soft)"><rect width="1600" height="900" fill="#030405" mask="url(#lens)" /></g>
-    <rect width="1600" height="900" fill="#020303" mask="url(#lens)" opacity="0.55" />
+    <!-- el marco se dibuja en el shader final (main.js) para que se vea igual en todos los navegadores -->
     <g id="drops"></g>
   </svg>
 
