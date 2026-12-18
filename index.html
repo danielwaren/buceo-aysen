@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buceo científico · Puerto Cisnes, Aysén</title>
+  <meta name="description" content="Experiencia inmersiva en 3D: buceo científico en el Canal Puyuhuapi, Puerto Cisnes, Región de Aysén." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Máscara de buceo (primera persona) -->
+  <svg id="mask" class="off" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <mask id="lens">
+        <rect width="1600" height="900" fill="white" />
+        <path fill="black" d="M150,190 C150,95 290,70 440,70 L1160,70 C1310,70 1450,95 1450,190 L1468,560 C1472,700 1380,795 1250,795 L1020,795 C945,795 915,740 880,700 C850,668 750,668 720,700 C685,740 655,795 580,795 L350,795 C220,795 128,700 132,560 Z" />
+      </mask>
+      <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="16" /></filter>
+      <radialGradient id="drop" cx="35%" cy="35%" r="65%">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0.35" />
+        <stop offset="0.6" stop-color="#bfe" stop-opacity="0.08" />
+        <stop offset="1" stop-color="#000" stop-opacity="0.18" />
+      </radialGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.09" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <g filter="url(#soft)"><rect width="1600" height="900" fill="#030405" mask="url(#lens)" /></g>
+    <rect width="1600" height="900" fill="#020303" mask="url(#lens)" opacity="0.55" />
+    <g id="drops"></g>
+  </svg>
+
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="compass"><div id="compass-strip"></div><div class="compass-mark"></div><i id="cm-wp" class="cmk wp hidden"></i><i id="cm-boat" class="cmk boat hidden"></i></div>
+    <div id="compass-read"><b id="cr-deg">000°</b><span id="cr-card">N</span><em id="cr-wp"></em></div>
+    <div id="crosshair"></div>
+    <div id="computer">
+      <div class="dc-strap"></div>
+      <div class="dc-body">
+        <i class="dc-btn l"></i><i class="dc-btn r"></i>
+        <i class="dc-screw a"></i><i class="dc-screw b"></i><i class="dc-screw c"></i><i class="dc-screw d"></i>
+        <div class="dc-screen">
+          <div class="c-head"><span id="c-clock">--:--</span><span id="c-gas-mix">EAN32</span><span class="dc-batt"><i></i></span><span id="c-mode">FP</span></div>
+          <div class="c-main">
+            <div class="c-ascbar" id="c-ascbar" title="Velocidad de ascenso"><i></i><i></i><i></i><i></i><i></i></div>
+            <div><label>PROF</label><b id="c-depth">0.0</b><small>m</small></div>
+            <div><label>TIEMPO</label><b id="c-time">0:00</b><small>min</small></div>
+          </div>
+          <div class="c-row">
+            <div><label>MÁX</label><span id="c-max">0.0 m</span></div>
+            <div><label>NDL</label><span id="c-ndl">--</span></div>
+            <div><label>TEMP</label><span id="c-temp">--</span></div>
+          </div>
+          <div class="c-row">
+            <div><label>GAS</label><span id="c-gas">200 bar</span></div>
+            <div><label>ASC</label><span id="c-asc">0 m/min</span></div>
+            <div><label>RUMBO</label><span id="c-head">0°</span></div>
+          </div>
+          <div class="c-tissue"><label>TEJIDOS</label><div><i id="c-tissue"></i></div><label>PPO2</label><span id="c-ppo2">0.42</span></div>
+          <div id="c-alert"></div>
+          <div class="dc-glare"></div>
+        </div>
+        <div class="dc-brand">AYSÉN-1 <span>· computador de buceo</span></div>
+      </div>
+    </div>
+    <div id="radar">
+      <canvas id="radar-c"></canvas>
+      <div class="radar-bars"><div class="rb gas"><i id="bar-gas"></i></div><div class="rb ndl"><i id="bar-ndl"></i></div></div>
+      <div id="radar-wp" class="hidden"></div>
+    </div>
+    <div id="prompt" class="hidden"></div>
+    <div id="bubble" class="hidden"></div>
+    <div id="card" class="hidden">
+      <div id="specimen-wrap"><canvas id="specimen"></canvas><div class="specimen-tag">Primer plano</div></div>
+      <div class="card-top">
+        <div>
+          <div class="card-group" id="card-group"></div>
+          <h2 id="card-name"></h2>
+          <div class="card-sci" id="card-sci"></div>
+        </div>
+        <div class="card-emoji" id="card-emoji"></div>
+      </div>
+      <p id="card-speech"></p>
+      <ul id="card-facts"></ul>
+      <div class="card-meta"><span id="card-depth"></span><span id="card-status"></span><span id="card-log"></span></div>
+      <div class="card-hint">E cerrar</div>
+    </div>
+    <div id="log" class="hidden">
+      <h3>Censo visual · Transecto Puerto Cisnes</h3>
+      <div id="log-progress"></div>
+      <ul id="log-list"></ul>
+      <div class="log-hint">B cerrar</div>
+    </div>
+    <div id="toasts"></div>
+    <div id="bigmap" class="hidden">
+      <canvas id="bigmap-c"></canvas>
+      <header><div class="bm-kicker">Carta de inmersión</div><h3>Canal Puyuhuapi · Puerto Cisnes</h3><div id="bigmap-coords"></div></header>
+      <aside>
+        <h4>Hallazgos</h4><div id="bigmap-count"></div>
+        <ul id="bigmap-found"></ul>
+        <h4>Leyenda</h4>
+        <div class="bm-depth"><i></i><span>0</span><span>10</span><span>20</span><span>30</span><span>40+ m</span></div>
+        <ul class="bm-legend">
+          <li><b class="lg-you"></b>Tu posición y recorrido</li>
+          <li><b class="lg-flag"></b>Lancha · punto de entrada</li>
+          <li><b class="lg-wp"></b>Destino marcado</li>
+          <li><b class="lg-obj"></b>Especie por registrar (radar)</li>
+          <li><b class="lg-kelp"></b>Bosque de huiro</li>
+          <li><b class="lg-rock"></b>Roquerío (locos, lapas, cholgas)</li>
+          <li><b class="lg-coral"></b>Corales de agua fría</li>
+        </ul>
+      </aside>
+      <div id="bm-pick">
+        <h4>Punto de inmersión</h4>
+        <p class="pk-help">Elige un punto sugerido o haz clic en el agua de la carta. Cerca de un muelle se entra con paso de gigante; en el resto, desde la lancha.</p>
+        <div id="pick-list"></div>
+        <div id="pick-info"></div>
+        <button id="pick-go" disabled>Sumergirse aquí</button>
+      </div>
+      <footer><span><kbd>Clic</kbd> marcar destino</span><span><kbd>Clic der.</kbd> quitar</span><span><kbd>Rueda</kbd> zoom</span><span><kbd>Arrastrar</kbd> mover</span><span><kbd>M</kbd> cerrar</span></footer>
+      <div class="bm-attrib">Costa, río, calles y construcciones: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+    </div>
+    <div id="keys">
+      <span><kbd>WASD</kbd> nadar</span><span><kbd>Shift</kbd> patada fuerte</span><span><kbd>Espacio</kbd>/<kbd>Q</kbd> subir/bajar</span>
+      <span><kbd>C</kbd> cámara</span><span><kbd>E</kbd> observar</span><span><kbd>L</kbd> linterna</span><span><kbd>B</kbd> bitácora</span><span><kbd>M</kbd> mapa</span><span><kbd>R</kbd> vaciar visor</span><span><kbd>N</kbd> sonido</span><span><kbd>G</kbd> gráficos</span>
+    </div>
+  </div>
+
+  <!-- Pantalla de inicio / briefing -->
+  <div id="start">
+    <div class="brief">
+      <div class="brief-kicker">Buceo científico · Región de Aysén</div>
+      <h1>Canal Puyuhuapi<br /><span>Puerto Cisnes</span></h1>
+      <div class="brief-coords">44°44′ S · 72°42′ O</div>
+      <p>Inmersión de censo visual en el bosque de huiro frente a Puerto Cisnes. Equipo: traje seco, capucha y guantes secos, ala con placa, botella de acero de 12 L con EAN32. Agua a 9–12 °C, visibilidad 10–15 m y una capa de agua dulce de los ríos y glaciares en los primeros metros.</p>
+      <p class="mission">Misión: registra las <b id="n-species">17 especies</b> del transecto (bosque de huiro, roquerío y veril). Acércate y presiona <kbd>E</kbd> para que cada organismo te cuente quién es.</p>
+      <div class="brief-grid">
+        <div><kbd>W A S D</kbd> + ratón<br />nadar y mirar</div>
+        <div><kbd>Espacio</kbd> / <kbd>Q</kbd><br />subir / bajar</div>
+        <div><kbd>C</kbd><br />1ª persona / vista general</div>
+        <div><kbd>L</kbd><br />linterna (devuelve el color rojo)</div>
+        <div><kbd>M</kbd><br />mapa y destino, como un GPS</div>
+        <div><kbd>R</kbd><br />vaciar la máscara si se empaña</div>
+        <div><kbd>B</kbd><br />bitácora del censo</div>
+        <div><kbd>E</kbd><br />observar un organismo</div>
+      </div>
+      <button id="go" disabled>Cargando modelos…</button>
+      <div class="brief-note">Usa audífonos para escuchar la respiración del regulador.</div>
+    </div>
+  </div>
+  <div id="pause" class="hidden"><div><b>Pausa</b><span>Haz clic para continuar la inmersión</span></div></div>
+  <div id="entry-cap" class="hidden"><b></b><span></span><small>Espacio · saltar la entrada</small></div>
+  <div id="fade"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
