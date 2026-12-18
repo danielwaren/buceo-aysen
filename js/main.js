@@ -828,8 +828,15 @@ function renderFrame() { mirror.render(hiQ && wasAbove); composer.render(); }
   g.innerHTML = html;
 }
 
+// en vertical se abre el campo de visión para no ver el mundo por una rendija
+function fitCamera() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect >= 1 ? 72 : Math.min(100, (2 * Math.atan(Math.tan((72 * Math.PI) / 360) / Math.max(camera.aspect, 0.4) ** 0.6) * 180) / Math.PI);
+  camera.updateProjectionMatrix();
+}
+fitCamera();
 addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  fitCamera();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
   mirror.setSize(innerWidth, innerHeight, renderer.getPixelRatio());
   fx.uniforms.uRes.value.set(innerWidth, innerHeight);
@@ -847,6 +854,9 @@ if (TOUCH) {
   $('card').addEventListener('click', () => card && closeCard());
   $('log').addEventListener('click', toggleLog);
   $('prompt').addEventListener('click', () => action('KeyE'));
+  // si el teléfono no gira (bloqueo de rotación, navegador de WhatsApp/Instagram) se puede jugar en vertical
+  if (sessionStorage.getItem('buceo-vertical')) document.body.classList.add('portrait-ok');
+  $('rot-skip').addEventListener('click', () => { document.body.classList.add('portrait-ok'); sessionStorage.setItem('buceo-vertical', '1'); });
   $('t-snd').classList.toggle('off', muted);
   $('t-gfx').classList.toggle('off', !hiQ);
 }

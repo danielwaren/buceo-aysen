@@ -300,7 +300,9 @@ body.touch #entry-cap b { font-size: 18px; }
 .rot-phone { width: 46px; height: 80px; margin-bottom: 14px; border: 3px solid var(--ink); border-radius: 9px; position: relative; animation: rotPhone 2.2s ease-in-out infinite; }
 .rot-phone::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 12px; height: 3px; margin-left: -6px; border-radius: 2px; background: var(--ink); }
 @keyframes rotPhone { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
-@media (orientation: portrait) { body.touch.playing #rotate { display: grid; } }
+@media (orientation: portrait) { body.touch.playing:not(.portrait-ok) #rotate { display: grid; } }
+#rotate small { max-width: 300px; margin-top: 10px; font-size: 13px; line-height: 1.45; color: #8fb3ae; }
+#rot-skip { margin-top: 14px; padding: 12px 26px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.08); color: var(--ink); font: 700 15px var(--font); cursor: pointer; }
 
 /* portada en pantallas pequeñas: se puede desplazar y todo cabe */
 body.touch #start { overflow-y: auto; touch-action: pan-y; place-items: start center; }
@@ -330,3 +332,25 @@ body.touch .brief { padding: calc(env(safe-area-inset-top) + 18px) calc(env(safe
 body.touch .pk-help { display: none; }
 body.touch #pick-go { box-shadow: 0 -10px 14px rgba(3, 14, 20, 0.95); }
 body.touch #pick-go:disabled { opacity: 1; background: #3b2b22; color: #a08a7e; }
+
+/* ---------- teléfono en vertical (cuando no se puede girar) ---------- */
+@media (orientation: portrait) {
+  body.touch #touch .t-bar { left: 0; right: 0; transform: none; justify-content: center; bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  body.touch #touch .t-act { bottom: calc(env(safe-area-inset-bottom) + 66px); right: 10px; }
+  body.touch #touch .stick { top: calc(100% - env(safe-area-inset-bottom) - 150px); left: 88px; }
+  body.touch #radar { scale: 0.48; }
+  body.touch #computer { scale: 0.44; }
+  body.touch #compass { top: 104px; width: 230px; margin-left: -115px; }
+  body.touch #compass-read { top: 134px; }
+  body.touch #toasts { top: 164px; max-width: 86vw; }
+  body.touch #prompt { bottom: calc(env(safe-area-inset-bottom) + 230px); }
+  /* ficha como hoja inferior */
+  body.touch #card { left: 8px; right: 8px; top: auto; bottom: calc(env(safe-area-inset-bottom) + 8px); width: auto; max-height: 62%; }
+  body.touch #specimen-wrap { height: 20vh; }
+  body.touch #log-list { grid-template-columns: 1fr; }
+  /* elección del punto: panel abajo, carta arriba */
+  body.touch #bm-pick { left: 8px; right: 8px; top: auto; bottom: calc(env(safe-area-inset-bottom) + 8px); width: auto; height: 46%; }
+  body.touch #bigmap footer { display: none; }
+  body.touch #bigmap.pick .bm-attrib { bottom: calc(46% + 16px); }
+  body.touch .bm-attrib { bottom: 10px; }
+}

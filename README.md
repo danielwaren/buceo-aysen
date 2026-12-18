@@ -35,7 +35,7 @@ Al empezar se abre la carta para elegir el punto de inmersión: cinco puntos sug
 
 ## Teléfonos y tabletas
 
-En pantallas táctiles el juego se maneja como un juego móvil, con el teléfono en horizontal. Al pulsar «Elegir punto de inmersión» se pide pantalla completa y orientación horizontal: Android/Chrome gira solo y en iPhone aparece un aviso para girar el teléfono.
+En pantallas táctiles el juego se maneja como un juego móvil, con el teléfono en horizontal. Al pulsar «Elegir punto de inmersión» se pide pantalla completa y orientación horizontal: Android/Chrome gira solo y en iPhone aparece un aviso para girar el teléfono. Si la pantalla no gira (bloqueo de rotación, o navegador interno de WhatsApp/Instagram), el aviso lo explica y ofrece «Jugar en vertical», con controles reacomodados y un campo de visión más abierto.
 
 - **Joystick** con el pulgar izquierdo (aparece donde apoyas el dedo): nadar. Llevado al fondo del recorrido da la patada fuerte.
 - **Deslizar** en la mitad derecha: mirar alrededor.
